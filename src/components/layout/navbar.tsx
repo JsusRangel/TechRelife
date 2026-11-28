@@ -22,7 +22,7 @@ import {
 export function Navbar() {
   const pathname = usePathname();
   const { itemCount, setIsOpen } = useCart();
-  const { currentUser, loginAsDemo, hydrateSession } = useAuthStore();
+  const { currentUser, initialized, loginAsDemo, logout, hydrateSession } = useAuthStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -101,43 +101,63 @@ export function Navbar() {
 
         {/* Right Action Buttons */}
         <div className="flex items-center gap-2.5">
-          {/* Quick Role Switcher Pill */}
-          {mounted && (
+          {/* Auth / Active User Pill */}
+          {mounted && initialized && !currentUser && (
+            <Link href="/acceso">
+              <Button
+                variant="default"
+                size="sm"
+                className="text-xs font-bold px-3 h-8"
+              >
+                Iniciar sesión
+              </Button>
+            </Link>
+          )}
+
+          {mounted && currentUser && (
             <div className="relative">
               <button
                 onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-surface border border-border hover:border-primary/50 text-xs transition-colors"
-                title="Cambiar rol activo (Demo)"
+                title="Cuenta activa y cambio de rol"
               >
-                {currentUser?.role === "ADMIN" ? (
+                {currentUser.role === "ADMIN" ? (
                   <ShieldAlert className="w-3.5 h-3.5 text-[#FF5A6A]" />
-                ) : currentUser?.role === "TECHNICIAN" ? (
+                ) : currentUser.role === "TECHNICIAN" ? (
                   <Wrench className="w-3.5 h-3.5 text-accent" />
                 ) : (
                   <ShoppingBag className="w-3.5 h-3.5 text-primary" />
                 )}
-                <span className="text-text font-medium text-[11px] hidden sm:inline">
-                  {currentUser?.role === "ADMIN"
+                <span className="text-text font-medium text-[11px] hidden sm:inline max-w-[110px] truncate">
+                  {currentUser.role === "ADMIN"
                     ? "Admin"
-                    : currentUser?.role === "TECHNICIAN"
+                    : currentUser.role === "TECHNICIAN"
                     ? "Técnico"
-                    : "Comprador"}
+                    : currentUser.name.split(" ")[0]}
                 </span>
                 <ChevronDown className="w-3 h-3 text-text-muted" />
               </button>
 
               {roleDropdownOpen && (
                 <div
-                  className="absolute right-0 mt-2 w-56 rounded-xl bg-bg-card border border-border shadow-2xl p-2 z-50 space-y-1 text-xs"
+                  className="absolute right-0 mt-2 w-60 rounded-xl bg-bg-card border border-border shadow-2xl p-2 z-50 space-y-1 text-xs"
                   onClick={() => setRoleDropdownOpen(false)}
                 >
+                  <div className="px-2 py-1.5 border-b border-border mb-1">
+                    <div className="text-xs font-bold text-text truncate">
+                      {currentUser.name}
+                    </div>
+                    <div className="text-[10px] text-text-muted truncate">
+                      {currentUser.email}
+                    </div>
+                  </div>
                   <div className="px-2 py-1 text-[10px] uppercase font-bold text-text-dim tracking-wider">
-                    Cambiar Rol Activo (Demo)
+                    Cambiar Rol Demo
                   </div>
                   <button
                     onClick={() => loginAsDemo("BUYER")}
                     className={`w-full text-left px-2 py-1.5 rounded-md flex items-center justify-between ${
-                      currentUser?.role === "BUYER"
+                      currentUser.role === "BUYER"
                         ? "bg-primary-soft text-primary font-bold"
                         : "text-text-dim hover:text-text hover:bg-surface"
                     }`}
@@ -146,12 +166,12 @@ export function Navbar() {
                       <ShoppingBag className="w-3.5 h-3.5 text-primary" />
                       Comprador Demo
                     </span>
-                    {currentUser?.role === "BUYER" && <span>✓</span>}
+                    {currentUser.role === "BUYER" && <span>✓</span>}
                   </button>
                   <button
                     onClick={() => loginAsDemo("TECHNICIAN")}
                     className={`w-full text-left px-2 py-1.5 rounded-md flex items-center justify-between ${
-                      currentUser?.role === "TECHNICIAN"
+                      currentUser.role === "TECHNICIAN"
                         ? "bg-accent-soft text-accent font-bold"
                         : "text-text-dim hover:text-text hover:bg-surface"
                     }`}
@@ -160,12 +180,12 @@ export function Navbar() {
                       <Wrench className="w-3.5 h-3.5 text-accent" />
                       Técnico Rangel Tech
                     </span>
-                    {currentUser?.role === "TECHNICIAN" && <span>✓</span>}
+                    {currentUser.role === "TECHNICIAN" && <span>✓</span>}
                   </button>
                   <button
                     onClick={() => loginAsDemo("ADMIN")}
                     className={`w-full text-left px-2 py-1.5 rounded-md flex items-center justify-between ${
-                      currentUser?.role === "ADMIN"
+                      currentUser.role === "ADMIN"
                         ? "bg-danger/20 text-danger font-bold"
                         : "text-text-dim hover:text-text hover:bg-surface"
                     }`}
@@ -174,15 +194,21 @@ export function Navbar() {
                       <ShieldAlert className="w-3.5 h-3.5 text-danger" />
                       Admin TechRelife
                     </span>
-                    {currentUser?.role === "ADMIN" && <span>✓</span>}
+                    {currentUser.role === "ADMIN" && <span>✓</span>}
                   </button>
-                  <div className="pt-1 border-t border-border mt-1">
+                  <div className="pt-1 border-t border-border mt-1 space-y-1">
                     <Link
                       href="/acceso"
                       className="block px-2 py-1 text-[11px] text-text-muted hover:text-primary"
                     >
-                      Ir a pantalla de acceso completo →
+                      Cambiar de cuenta →
                     </Link>
+                    <button
+                      onClick={() => logout()}
+                      className="w-full text-left px-2 py-1 text-[11px] text-danger hover:bg-danger/10 rounded"
+                    >
+                      Cerrar sesión
+                    </button>
                   </div>
                 </div>
               )}

@@ -24,16 +24,22 @@ import {
 } from "lucide-react";
 
 export default function MisPedidosPage() {
-  const { currentUser } = useAuthStore();
+  const { currentUser, initialized } = useAuthStore();
   const [orders, setOrders] = useState<Order[]>([]);
   const [showAllOrders, setShowAllOrders] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
+      if (!initialized) return;
+      if (!currentUser) {
+        setOrders([]);
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       const filterEmail =
-        !showAllOrders && currentUser && currentUser.role === "BUYER"
+        !showAllOrders && currentUser.role === "BUYER"
           ? currentUser.email
           : undefined;
       const list = await getAllOrders(filterEmail);
@@ -41,7 +47,7 @@ export default function MisPedidosPage() {
       setLoading(false);
     }
     load();
-  }, [currentUser, showAllOrders]);
+  }, [currentUser, initialized, showAllOrders]);
 
   const getStatusBadge = (status: Order["escrowStatus"]) => {
     switch (status) {
@@ -129,10 +135,27 @@ export default function MisPedidosPage() {
         </div>
       </div>
 
-      {loading ? (
+      {!initialized || loading ? (
         <div className="py-20 text-center space-y-3">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-xs text-text-muted">Cargando tus órdenes protegidas...</p>
+        </div>
+      ) : !currentUser ? (
+        <div className="p-12 rounded-xl bg-bg-card border border-border text-center space-y-4 max-w-md mx-auto">
+          <div className="w-16 h-16 rounded-full bg-surface border border-border mx-auto flex items-center justify-center text-primary">
+            <Lock className="w-8 h-8" />
+          </div>
+          <h2 className="text-base font-heading font-bold text-text">
+            Inicia sesión para ver tus pedidos
+          </h2>
+          <p className="text-xs text-text-dim">
+            Tus órdenes y códigos de validación Escrow están protegidos y vinculados a tu cuenta.
+          </p>
+          <Link href="/acceso" className="inline-block pt-2">
+            <Button variant="default" size="sm" className="font-bold">
+              Iniciar Sesión / Crear Cuenta
+            </Button>
+          </Link>
         </div>
       ) : orders.length === 0 ? (
         <div className="p-12 rounded-xl bg-bg-card border border-border text-center space-y-4 max-w-md mx-auto">

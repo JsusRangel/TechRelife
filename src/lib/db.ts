@@ -230,7 +230,11 @@ export async function dbAuthenticateUser(
       .eq("email", normalized)
       .maybeSingle();
     if (error) {
-      return { user: null, error: "Error consultando base de datos." };
+      console.error("Supabase login error:", error.message);
+      return {
+        user: null,
+        error: `Error de base de datos (${error.message}). Verifica los permisos GRANT en Supabase.`,
+      };
     }
     if (!data) {
       return { user: null, error: "Correo no registrado en TechRelife." };
@@ -1080,14 +1084,20 @@ export async function dbGetAnalyticsSummary(): Promise<AnalyticsSummary> {
   const orders = await dbGetAllOrders();
 
   let events: { event_name: string }[] = [];
+  let supabaseHealthy = false;
   const sb = getSupabaseServerClient();
   if (sb) {
-    const { data } = await sb
+    const { data, error } = await sb
       .from("analytics_events")
       .select("event_name")
       .order("created_at", { ascending: false })
       .limit(2000);
-    if (data) events = data;
+    if (!error && data) {
+      events = data;
+      supabaseHealthy = true;
+    } else if (error) {
+      console.error("Supabase analytics health error:", error.message);
+    }
   } else {
     events = getFallbackStore().events.map((e) => ({ event_name: e.eventName }));
   }
@@ -1155,6 +1165,6 @@ export async function dbGetAnalyticsSummary(): Promise<AnalyticsSummary> {
     totalCommissions,
     disputeRate,
     ga4Enabled: Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID),
-    storageMode: isSupabaseConfigured() ? "supabase" : "local",
+    storageMode: isSupabaseConfigured() && supabaseHealthy ? "supabase" : "local",
   };
 }

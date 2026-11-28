@@ -40,6 +40,12 @@ export async function POST(request: Request) {
 
     const cookieStore = await cookies();
     const session = verifySessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+    if (!session) {
+      return NextResponse.json(
+        { error: "Debes iniciar sesión para realizar una compra protegida con Escrow." },
+        { status: 401 }
+      );
+    }
 
     const simulationOutcome: PaymentStatus =
       body.simulationOutcome === "PENDING" || body.simulationOutcome === "REJECTED"

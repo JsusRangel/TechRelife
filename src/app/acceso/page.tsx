@@ -57,8 +57,12 @@ export default function AccesoPage() {
     setError(null);
     setIsSubmitting(true);
     const user = await loginAsDemo(role);
-    trackEvent("login", { method: "demo", role: user.role });
     setIsSubmitting(false);
+    if (!user) {
+      setError("No se pudo iniciar la sesión demo. Intenta de nuevo.");
+      return;
+    }
+    trackEvent("login", { method: "demo", role: user.role });
     redirectByRole(user.role, user.workshopId);
   };
 
@@ -66,8 +70,12 @@ export default function AccesoPage() {
     setError(null);
     setIsSubmitting(true);
     const user = await loginAsDemo("BUYER");
-    trackEvent("login", { method: "google_oauth_sandbox", role: user.role });
     setIsSubmitting(false);
+    if (!user) {
+      setError("No se pudo iniciar sesión con Google Sandbox.");
+      return;
+    }
+    trackEvent("login", { method: "google_oauth_sandbox", role: user.role });
     router.push("/marketplace");
   };
 

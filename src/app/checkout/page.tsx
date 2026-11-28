@@ -34,7 +34,7 @@ import {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { currentUser } = useAuthStore();
+  const { currentUser, initialized, loginAsDemo } = useAuthStore();
   const {
     items,
     subtotal,
@@ -170,6 +170,37 @@ export default function CheckoutPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (initialized && !currentUser) {
+    return (
+      <div className="container mx-auto px-4 py-16 max-w-xl text-center space-y-5">
+        <div className="w-16 h-16 rounded-full bg-primary-soft border border-primary/40 mx-auto flex items-center justify-center text-primary">
+          <Lock className="w-8 h-8" />
+        </div>
+        <h1 className="text-2xl font-heading font-bold text-text">
+          Inicia sesión para completar tu compra protegida
+        </h1>
+        <p className="text-sm text-text-dim max-w-md mx-auto">
+          Para activar la custodia Escrow de 48–72h y asociar el código de validación a tu cuenta, debes iniciar sesión o registrarte primero.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link href="/acceso">
+            <Button variant="default" size="lg" className="font-bold">
+              Ir a Iniciar Sesión / Crear Cuenta
+            </Button>
+          </Link>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => loginAsDemo("BUYER")}
+            className="text-xs"
+          >
+            Entrar como Comprador Demo (1 clic)
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (

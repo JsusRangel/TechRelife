@@ -145,9 +145,11 @@ CREATE INDEX IF NOT EXISTS idx_orders_buyer_email ON public.orders(buyer_email);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON public.orders(escrow_status);
 CREATE INDEX IF NOT EXISTS idx_analytics_event_name ON public.analytics_events(event_name);
 
--- Seguridad RLS (Row Level Security)
--- Las API Routes de Next.js en el servidor validan sesión y roles.
--- Se habilitan políticas para permitir operación con anon/service_role sin bloqueos.
+-- Seguridad RLS y Permisos explícitos para roles anon / authenticated / service_role
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO anon, authenticated, service_role;
+
 ALTER TABLE public.workshops ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.technical_services ENABLE ROW LEVEL SECURITY;
