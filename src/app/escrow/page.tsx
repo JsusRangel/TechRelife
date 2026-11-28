@@ -6,15 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ShieldCheck,
-  CheckCircle2,
   Lock,
   ArrowRight,
   Clock,
   Layers,
-  Sparkles,
   MapPin,
-  Store,
-  Truck,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -24,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export default function EscrowPage() {
-  const { escrow, deliveryMethods } = PLATFORM_CONFIG;
+  const { escrow } = PLATFORM_CONFIG;
 
   return (
     <div className="relative min-h-screen py-12">

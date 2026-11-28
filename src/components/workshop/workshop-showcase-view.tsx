@@ -1,17 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { Product, TechnicalService, Workshop } from "@/types/domain";
 import { formatCOP } from "@/lib/formatters";
 import { useCart } from "@/context/cart-context";
+import { trackEvent } from "@/lib/analytics";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ShieldCheck,
   Star,
   MapPin,
-  Phone,
   MessageCircle,
   Briefcase,
   Wrench,
@@ -19,10 +19,8 @@ import {
   ArrowUpCircle,
   Cpu,
   Plus,
-  CheckCircle2,
   Activity,
   Layers,
-  Info,
 } from "lucide-react";
 
 interface WorkshopShowcaseViewProps {
@@ -37,10 +35,6 @@ export function WorkshopShowcaseView({
   services,
 }: WorkshopShowcaseViewProps) {
   const { addProduct, addService } = useCart();
-  const [activeTab, setActiveTab] = useState<"all" | "inventory" | "services">("all");
-  const [selectedProductForBundle, setSelectedProductForBundle] = useState<Product | null>(
-    products[0] || null
-  );
 
   const getServiceIcon = (iconName: string) => {
     switch (iconName) {
@@ -138,6 +132,12 @@ export function WorkshopShowcaseView({
                 href={`https://wa.me/${workshop.whatsapp.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() =>
+                  trackEvent("whatsapp_click", {
+                    source: "workshop_showcase",
+                    workshopId: workshop.id,
+                  })
+                }
                 className="w-full sm:w-auto"
               >
                 <Button
@@ -239,9 +239,11 @@ export function WorkshopShowcaseView({
                           </span>
                         )}
                       </div>
-                      <h3 className="font-heading font-bold text-sm text-text truncate mt-1">
-                        {product.title}
-                      </h3>
+                      <Link href={`/producto/${product.slug}`} className="block">
+                        <h3 className="font-heading font-bold text-sm text-text hover:text-primary transition-colors truncate mt-1">
+                          {product.title}
+                        </h3>
+                      </Link>
                       <p className="text-xs text-text-dim truncate">
                         {product.model}
                       </p>
@@ -266,7 +268,10 @@ export function WorkshopShowcaseView({
                       variant="default"
                       size="sm"
                       className="h-8 px-3 text-xs font-semibold"
-                      onClick={() => addProduct(product, workshop.name)}
+                      onClick={() => {
+                        addProduct(product, workshop.name);
+                        trackEvent("add_to_cart", { productId: product.id, price: product.price, source: "workshop" });
+                      }}
                     >
                       <Plus className="w-3.5 h-3.5 mr-1" />
                       Añadir
@@ -337,7 +342,10 @@ export function WorkshopShowcaseView({
                     variant="neonOutline"
                     size="sm"
                     className="h-8 px-3 text-xs"
-                    onClick={() => addService(svc, workshop)}
+                    onClick={() => {
+                      addService(svc, workshop);
+                      trackEvent("add_to_cart", { serviceId: svc.id, price: svc.fixedPrice, source: "workshop_service" });
+                    }}
                   >
                     <Plus className="w-3.5 h-3.5 mr-1" />
                     Agendar Servicio

@@ -47,9 +47,11 @@ export default function CheckoutPage() {
     clearCart,
   } = useCart();
 
-  // Buyer Form State (auto-filled from authenticated user)
-  const [buyerName, setBuyerName] = useState("");
-  const [buyerEmail, setBuyerEmail] = useState("");
+  // Buyer Form State (auto-filled cleanly from authenticated user)
+  const [buyerNameInput, setBuyerNameInput] = useState<string | null>(null);
+  const [buyerEmailInput, setBuyerEmailInput] = useState<string | null>(null);
+  const buyerName = buyerNameInput ?? currentUser?.name ?? "";
+  const buyerEmail = buyerEmailInput ?? currentUser?.email ?? "";
   const [buyerPhone, setBuyerPhone] = useState("");
   const [buyerAddress, setBuyerAddress] = useState("");
 
@@ -64,13 +66,6 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [rejectedOrderRef, setRejectedOrderRef] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (currentUser) {
-      setBuyerName((prev) => prev || currentUser.name);
-      setBuyerEmail((prev) => prev || currentUser.email);
-    }
-  }, [currentUser]);
 
   useEffect(() => {
     if (items.length > 0) {
@@ -293,7 +288,7 @@ export default function CheckoutPage() {
                   type="text"
                   placeholder="Ej. Carlos Santander"
                   value={buyerName}
-                  onChange={(e) => setBuyerName(e.target.value)}
+                  onChange={(e) => setBuyerNameInput(e.target.value)}
                   required
                   className="bg-surface border-border text-text text-sm h-10"
                 />
@@ -307,7 +302,7 @@ export default function CheckoutPage() {
                   type="email"
                   placeholder="comprador@techrelife.co"
                   value={buyerEmail}
-                  onChange={(e) => setBuyerEmail(e.target.value)}
+                  onChange={(e) => setBuyerEmailInput(e.target.value)}
                   required
                   className="bg-surface border-border text-text text-sm h-10"
                 />

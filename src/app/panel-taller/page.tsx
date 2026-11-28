@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth.store";
 import {
   Product,
@@ -38,7 +37,6 @@ import {
 } from "lucide-react";
 
 export default function PanelTallerPage() {
-  const router = useRouter();
   const { currentUser, loginAsDemo } = useAuthStore();
 
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
@@ -67,23 +65,34 @@ export default function PanelTallerPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadWorkshopData = async () => {
-    if (!currentUser?.workshopId) {
-      setLoading(false);
-      return;
-    }
-    const ws = await getWorkshopById(currentUser.workshopId);
-    setWorkshop(ws);
-    if (ws) {
-      const items = await getProductsByWorkshopId(ws.id);
-      setProducts(items);
-    }
-    setLoading(false);
-  };
-
   useEffect(() => {
-    loadWorkshopData();
-  }, [currentUser]);
+    let active = true;
+    const workshopId = currentUser?.workshopId;
+
+    async function fetchWorkshop() {
+      if (!workshopId) {
+        if (active) {
+          setWorkshop(null);
+          setProducts([]);
+          setLoading(false);
+        }
+        return;
+      }
+      const ws = await getWorkshopById(workshopId);
+      if (!active) return;
+      setWorkshop(ws);
+      if (ws) {
+        const items = await getProductsByWorkshopId(ws.id);
+        if (active) setProducts(items);
+      }
+      if (active) setLoading(false);
+    }
+
+    fetchWorkshop();
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.workshopId]);
 
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -231,7 +240,7 @@ export default function PanelTallerPage() {
           Auditoría en Curso: PENDIENTE DE APROBACIÓN
         </Badge>
         <h1 className="text-2xl sm:text-3xl font-heading font-bold text-text">
-          Taller "{workshop.name}" en Revisión
+          Taller &ldquo;{workshop.name}&rdquo; en Revisión
         </h1>
         <p className="text-sm text-text-dim max-w-md mx-auto">
           Por el protocolo de seguridad y calidad de TechRelife, no puedes publicar componentes en el catálogo público hasta que el Administrador valide tus credenciales e instrumental técnico.
@@ -266,7 +275,7 @@ export default function PanelTallerPage() {
           Solicitud Rechazada
         </Badge>
         <h1 className="text-2xl sm:text-3xl font-heading font-bold text-text">
-          Taller "{workshop.name}" no certificado
+          Taller &ldquo;{workshop.name}&rdquo; no certificado
         </h1>
         <p className="text-sm text-text-dim max-w-md mx-auto">
           Motivo registrado por la administración: {workshop.rejectionReason || "No cumplió con el protocolo instrumental."}
@@ -470,6 +479,15 @@ export default function PanelTallerPage() {
                   )
                 )}
               </div>
+              <p className="text-[11px] text-text-dim bg-surface border border-border rounded-md px-3 py-2">
+                <strong className="text-text">
+                  {PLATFORM_CONFIG.grades[grade].label} ({PLATFORM_CONFIG.grades[grade].name}):
+                </strong>{" "}
+                {PLATFORM_CONFIG.grades[grade].description}
+                {grade === "REPUESTOS"
+                  ? " (Informe funcional opcional para piezas de extracción.)"
+                  : " (Informe funcional obligatorio para Grados A/B/C.)"}
+              </p>
             </div>
 
             {/* Technical Health Report Section */}
@@ -488,40 +506,40 @@ export default function PanelTallerPage() {
 
               <div className="space-y-1.5">
                 <label className="text-[11px] font-medium text-text-dim block">
-                  1. Prueba de Estrés Térmico (Curvas bajo carga)
+                  1. Prueba de Estrés Térmico (Curvas bajo carga){grade !== "REPUESTOS" ? " *" : ""}
                 </label>
                 <Input
                   type="text"
                   value={thermalTest}
                   onChange={(e) => setThermalTest(e.target.value)}
                   className="bg-bg border-border text-xs text-text h-9"
-                  required
+                  required={grade !== "REPUESTOS"}
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-[11px] font-medium text-text-dim block">
-                  2. Prueba Eléctrica (Líneas de voltaje y rizado)
+                  2. Prueba Eléctrica (Líneas de voltaje y rizado){grade !== "REPUESTOS" ? " *" : ""}
                 </label>
                 <Input
                   type="text"
                   value={electricalTest}
                   onChange={(e) => setElectricalTest(e.target.value)}
                   className="bg-bg border-border text-xs text-text h-9"
-                  required
+                  required={grade !== "REPUESTOS"}
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-[11px] font-medium text-text-dim block">
-                  3. Estado de Pines / Integridad Física
+                  3. Estado de Pines / Integridad Física{grade !== "REPUESTOS" ? " *" : ""}
                 </label>
                 <Input
                   type="text"
                   value={pinsStatus}
                   onChange={(e) => setPinsStatus(e.target.value)}
                   className="bg-bg border-border text-xs text-text h-9"
-                  required
+                  required={grade !== "REPUESTOS"}
                 />
               </div>
 

@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import {
   dbCreateProduct,
   dbGetAllProducts,
   dbGetProductsByWorkshopId,
   dbGetPublicProducts,
+  dbGetUserById,
   dbGetWorkshopByIdOrSlug,
 } from "@/lib/db";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/security";
 
 export async function GET(request: Request) {
   try {
@@ -30,12 +33,34 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const cookieStore = await cookies();
+    const session = verifySessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+    if (!session) {
+      return NextResponse.json({ error: "Debes iniciar sesión para publicar." }, { status: 401 });
+    }
+    if (session.role !== "TECHNICIAN" && session.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Solo Técnicos verificados pueden publicar componentes." },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
     if (!body.workshopId || !body.title || !body.brand) {
       return NextResponse.json(
         { error: "Faltan campos obligatorios del componente." },
         { status: 400 }
       );
+    }
+
+    if (session.role === "TECHNICIAN") {
+      const dbUser = await dbGetUserById(session.userId);
+      if (dbUser?.workshopId && dbUser.workshopId !== body.workshopId) {
+        return NextResponse.json(
+          { error: "No puedes publicar componentes en un taller que no te pertenece." },
+          { status: 403 }
+        );
+      }
     }
 
     // US-02 / US-05 server enforcement: only approved workshops can publish

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { dbGetProductByIdOrSlug, dbUpdateProduct } from "@/lib/db";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/security";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -20,6 +22,18 @@ export async function GET(_request: Request, context: RouteContext) {
 
 export async function PATCH(request: Request, context: RouteContext) {
   try {
+    const cookieStore = await cookies();
+    const session = verifySessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+    if (!session) {
+      return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    }
+    if (session.role !== "TECHNICIAN" && session.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Solo Técnicos o Administradores pueden modificar inventario." },
+        { status: 403 }
+      );
+    }
+
     const { id } = await context.params;
     const body = await request.json();
     const updated = await dbUpdateProduct(id, {

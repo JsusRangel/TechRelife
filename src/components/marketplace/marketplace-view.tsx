@@ -110,6 +110,13 @@ export function MarketplaceView({
       case "distance":
         list.sort((a, b) => a.distanceKm - b.distanceKm);
         break;
+      case "rating":
+        list.sort((a, b) => {
+          const rA = workshopMap.get(a.workshopId)?.rating ?? 0;
+          const rB = workshopMap.get(b.workshopId)?.rating ?? 0;
+          return rB - rA;
+        });
+        break;
       case "relevance":
       default:
         list.sort((a, b) => {
@@ -251,6 +258,7 @@ export function MarketplaceView({
                 className="bg-bg-card border border-border text-text text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
               >
                 <option value="relevance">Mejor coincidencia / Salud</option>
+                <option value="rating">Mayor reputación del taller</option>
                 <option value="price_asc">Menor precio</option>
                 <option value="price_desc">Mayor precio</option>
                 <option value="distance">Menor distancia (Cartagena)</option>

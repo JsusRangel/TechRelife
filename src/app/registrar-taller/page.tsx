@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuthStore } from "@/store/auth.store";
 import { PLATFORM_CONFIG } from "@/config/platform.config";
@@ -16,24 +15,11 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  ArrowRight,
   Sparkles,
-  MapPin,
   Wrench,
 } from "lucide-react";
 
-const AVAILABLE_SPECIALTIES = [
-  "Microsoldadura SMD",
-  "Reballing VRAM/GPU",
-  "Validación de sockets AM4/AM5",
-  "Diagnóstico térmico y osciloscopio",
-  "Mantenimiento ultrasónico anti-salinidad",
-  "Reparación de fuentes 80 Plus",
-  "Clonación e integridad NVMe/RAM",
-];
-
 export default function RegistrarTallerPage() {
-  const router = useRouter();
   const { currentUser, linkWorkshopToCurrentAccount, loginAsDemo } = useAuthStore();
 
   const [workshopName, setWorkshopName] = useState("");
@@ -335,7 +321,7 @@ export default function RegistrarTallerPage() {
               Especialidades técnicas de tu taller (selecciona las que apliquen):
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {AVAILABLE_SPECIALTIES.map((spec) => {
+              {PLATFORM_CONFIG.workshopSpecialties.map((spec) => {
                 const isSelected = selectedSpecialties.includes(spec);
                 return (
                   <button

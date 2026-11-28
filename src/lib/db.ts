@@ -1033,6 +1033,12 @@ export async function dbUpdateOrder(
     if (confirmingPendingPayment) {
       await decrementStockForOrderItems(existing.items);
     }
+    if (action.dualReview && !existing.dualReview) {
+      await updateWorkshopRatingFromReview(
+        existing.workshopId,
+        action.dualReview.technicianRating
+      );
+    }
     return mapOrderRow(data);
   }
 
@@ -1043,7 +1049,46 @@ export async function dbUpdateOrder(
   if (confirmingPendingPayment) {
     await decrementStockForOrderItems(existing.items);
   }
+  if (action.dualReview && !existing.dualReview) {
+    await updateWorkshopRatingFromReview(
+      existing.workshopId,
+      action.dualReview.technicianRating
+    );
+  }
   return store.orders[idx];
+}
+
+async function updateWorkshopRatingFromReview(
+  workshopId: string,
+  newRating: number
+): Promise<void> {
+  const ws = await dbGetWorkshopByIdOrSlug(workshopId);
+  if (!ws) return;
+  const nextCount = ws.reviewCount + 1;
+  const nextRating = Number(
+    ((ws.rating * ws.reviewCount + newRating) / nextCount).toFixed(2)
+  );
+  const nextJobs = ws.completedJobs + 1;
+
+  const sb = getSupabaseServerClient();
+  if (sb) {
+    await sb
+      .from("workshops")
+      .update({
+        rating: nextRating,
+        review_count: nextCount,
+        completed_jobs: nextJobs,
+      })
+      .eq("id", ws.id);
+    return;
+  }
+
+  const mem = getFallbackStore().workshops.find((w) => w.id === ws.id);
+  if (mem) {
+    mem.rating = nextRating;
+    mem.reviewCount = nextCount;
+    mem.completedJobs = nextJobs;
+  }
 }
 
 // ============================================================================

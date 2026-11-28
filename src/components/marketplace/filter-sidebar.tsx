@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ProductFilterState, ProductCategory, QualityGrade, CartagenaNeighborhood } from "@/types/domain";
+import { ProductFilterState } from "@/types/domain";
 import { PLATFORM_CONFIG } from "@/config/platform.config";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +25,6 @@ interface FilterSidebarProps {
 export function FilterSidebar({
   filters,
   onChange,
-  totalResults,
 }: FilterSidebarProps) {
   const updateFilter = <K extends keyof ProductFilterState>(
     key: K,

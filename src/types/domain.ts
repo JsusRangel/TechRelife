@@ -215,7 +215,7 @@ export interface ProductFilterState {
   grade: QualityGrade | "todos";
   socket: string | "todos";
   neighborhood: CartagenaNeighborhood | "todos";
-  sortBy: "relevance" | "price_asc" | "price_desc" | "distance";
+  sortBy: "relevance" | "price_asc" | "price_desc" | "distance" | "rating";
 }
 
 export type AnalyticsEventName =

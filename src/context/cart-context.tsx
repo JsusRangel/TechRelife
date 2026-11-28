@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useSyncExternalStore } from "react";
 import {
   useCartStore,
   SuggestedServiceWithWorkshop,
@@ -41,13 +41,15 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+const emptySubscribe = () => () => {};
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const store = useCartStore();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const items = mounted ? store.items : [];
   const itemCount = mounted ? store.getItemCount() : 0;

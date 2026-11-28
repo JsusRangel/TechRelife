@@ -23,6 +23,21 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const cookieStore = await cookies();
+    const session = verifySessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+    if (!session) {
+      return NextResponse.json(
+        { error: "Debes iniciar sesión como Técnico para registrar un taller." },
+        { status: 401 }
+      );
+    }
+    if (session.role !== "TECHNICIAN" && session.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Solo cuentas con rol Técnico o Administrador pueden registrar talleres." },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
     if (!body.name || !body.address || !body.credentialsNote) {
       return NextResponse.json(
@@ -47,13 +62,7 @@ export async function POST(request: Request) {
       planType: body.planType || "EARLY_ADOPTER",
     });
 
-    // Link workshop to currently authenticated user in DB
-    const cookieStore = await cookies();
-    const session = verifySessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
-    const userIdToLink = session?.userId || body.userId;
-    if (userIdToLink) {
-      await dbLinkWorkshopToUser(userIdToLink, created.id);
-    }
+    await dbLinkWorkshopToUser(session.userId, created.id);
 
     return NextResponse.json({ workshop: created }, { status: 201 });
   } catch {

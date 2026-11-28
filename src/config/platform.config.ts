@@ -241,4 +241,15 @@ export const PLATFORM_CONFIG = {
 
   // Sockets
   sockets: ["AM4", "AM5", "LGA1200", "LGA1700", "LGA1151"],
+
+  // Technical specialties for workshop onboarding (US-02)
+  workshopSpecialties: [
+    "Microsoldadura SMD",
+    "Reballing VRAM/GPU",
+    "Validación de sockets AM4/AM5",
+    "Diagnóstico térmico y osciloscopio",
+    "Mantenimiento ultrasónico anti-salinidad",
+    "Reparación de fuentes 80 Plus",
+    "Clonación e integridad NVMe/RAM",
+  ],
 } as const;

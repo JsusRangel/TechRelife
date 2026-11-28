@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { dbGetWorkshopByIdOrSlug, dbUpdateWorkshopStatus } from "@/lib/db";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/security";
 import { WorkshopVerificationStatus } from "@/types/domain";
 
 interface RouteContext {
@@ -21,6 +23,18 @@ export async function GET(_request: Request, context: RouteContext) {
 
 export async function PATCH(request: Request, context: RouteContext) {
   try {
+    const cookieStore = await cookies();
+    const session = verifySessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+    if (!session) {
+      return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    }
+    if (session.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Solo un Administrador puede aprobar o rechazar talleres." },
+        { status: 403 }
+      );
+    }
+
     const { id } = await context.params;
     const body = await request.json();
     const status = body.status as WorkshopVerificationStatus;

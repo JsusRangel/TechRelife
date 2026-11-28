@@ -56,13 +56,18 @@ export default function AdminPage() {
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
 
-  const loadAllData = async () => {
-    setLoading(true);
+  const fetchDashboardData = async () => {
     const [wsList, ordList, summary] = await Promise.all([
       getAllWorkshopsForAdmin(),
       getAllOrders(),
       getAnalyticsSummary(),
     ]);
+    return { wsList, ordList, summary };
+  };
+
+  const loadAllData = async () => {
+    setLoading(true);
+    const { wsList, ordList, summary } = await fetchDashboardData();
     setWorkshops(wsList);
     setOrders(ordList);
     setAnalytics(summary);
@@ -70,7 +75,17 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    loadAllData();
+    let active = true;
+    fetchDashboardData().then(({ wsList, ordList, summary }) => {
+      if (!active) return;
+      setWorkshops(wsList);
+      setOrders(ordList);
+      setAnalytics(summary);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleApprove = async (id: string) => {
@@ -191,7 +206,9 @@ export default function AdminPage() {
             </Badge>
             <Badge variant="escrow" className="text-[10px] gap-1">
               <Database className="w-3 h-3" />
-              {analytics?.storageMode === "supabase"
+              {analytics === null
+                ? "Verificando conexión..."
+                : analytics.storageMode === "supabase"
                 ? "Conectado a Supabase PostgreSQL"
                 : "Modo Local (Sin variables Supabase)"}
             </Badge>

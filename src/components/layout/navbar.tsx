@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/cart-context";
@@ -19,16 +19,21 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+const emptySubscribe = () => () => {};
+
 export function Navbar() {
   const pathname = usePathname();
   const { itemCount, setIsOpen } = useCart();
   const { currentUser, initialized, loginAsDemo, logout, hydrateSession } = useAuthStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
-    setMounted(true);
     hydrateSession();
   }, [hydrateSession]);
 

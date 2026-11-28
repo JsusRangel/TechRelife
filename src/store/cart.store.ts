@@ -204,24 +204,36 @@ export const useCartStore = create<CartState>()(
 
       getSuggestedServices: () => {
         const { items } = get();
-        // Find products in cart
         const productItems = items.filter((i) => i.type === "product");
         if (productItems.length === 0) return [];
 
-        // Prioritize the workshop of the most recently added product
         const lastProduct = productItems[productItems.length - 1];
         const workshopId = lastProduct.workshopId;
-        const workshop = SEED_WORKSHOPS.find((w) => w.id === workshopId);
-        if (!workshop) return [];
+        const seedWorkshop = SEED_WORKSHOPS.find((w) => w.id === workshopId);
 
-        // Check which services are already in cart for this workshop
+        const workshop: Workshop = seedWorkshop || {
+          id: workshopId,
+          slug: workshopId,
+          name: lastProduct.workshopName,
+          technicianName: "Técnico Verificado",
+          isVerified: true,
+          verificationStatus: "APPROVED",
+          rating: 5.0,
+          reviewCount: 0,
+          completedJobs: 0,
+          neighborhood: "Centro",
+          address: "Cartagena de Indias",
+          bio: "",
+          specialties: [],
+          serviceIds: ["srv-diag-01", "srv-maint-02", "srv-repot-03"],
+        };
+
         const existingServiceIds = new Set(
           items
             .filter((i) => i.type === "service" && i.workshopId === workshopId)
             .map((i) => i.serviceId)
         );
 
-        // Filter workshop's services that aren't in cart yet
         return SEED_TECHNICAL_SERVICES.filter(
           (s) => workshop.serviceIds.includes(s.id) && !existingServiceIds.has(s.id)
         ).map((service) => ({

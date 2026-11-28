@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Product, Workshop } from "@/types/domain";
 import { formatCOP, formatDistance } from "@/lib/formatters";
 import { useCart } from "@/context/cart-context";
+import { trackEvent } from "@/lib/analytics";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,14 +31,16 @@ interface ProductCardProps {
   workshop?: Workshop | null;
 }
 
+const emptySubscribe = () => () => {};
+
 export function ProductCard({ product, workshop }: ProductCardProps) {
   const { addProduct } = useCart();
   const [showHealthModal, setShowHealthModal] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -184,7 +187,10 @@ export function ProductCard({ product, workshop }: ProductCardProps) {
               variant="default"
               size="sm"
               className="h-8 px-3 text-xs font-semibold"
-              onClick={() => addProduct(product, workshopName)}
+              onClick={() => {
+                addProduct(product, workshopName);
+                trackEvent("add_to_cart", { productId: product.id, price: product.price, source: "card" });
+              }}
             >
               <Plus className="w-3.5 h-3.5 mr-1" />
               Añadir
@@ -317,6 +323,7 @@ export function ProductCard({ product, workshop }: ProductCardProps) {
                     size="sm"
                     onClick={() => {
                       addProduct(product, workshopName);
+                      trackEvent("add_to_cart", { productId: product.id, price: product.price, source: "health_modal" });
                       setShowHealthModal(false);
                     }}
                   >
